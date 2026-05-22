@@ -1,0 +1,49 @@
+Introduction to Transformer Models
+
+The Transformer architecture, introduced in "Attention Is All You Need" (Vaswani et al., 2017),
+fundamentally changed how we approach sequence modeling tasks in NLP.
+
+Core Innovation: Self-Attention
+-------------------------------
+Before Transformers, recurrent neural networks (RNNs) and LSTMs dominated NLP. These models
+process sequences token-by-token, which creates two problems:
+  1. They can't parallelize across tokens (slow to train)
+  2. Information from early tokens gets diluted over long sequences (vanishing gradients)
+
+Self-attention solves both problems. Every token attends to every other token simultaneously,
+computing relevance weights using Query, Key, and Value matrices:
+
+  Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) * V
+
+The sqrt(d_k) scaling prevents the dot products from growing too large in high dimensions,
+which would push softmax into saturation (near-zero gradients).
+
+Multi-Head Attention
+--------------------
+Rather than computing a single attention function, Transformers compute h parallel attention
+heads with different learned projections. This lets each head specialize:
+  - Some heads learn syntactic dependencies
+  - Some heads learn coreference resolution
+  - Some heads learn semantic relationships
+
+The outputs are concatenated and projected: MultiHead(Q,K,V) = Concat(head_1,...,head_h) * W_O
+
+Positional Encoding
+-------------------
+Since self-attention is permutation-invariant (it doesn't know word order), position information
+is injected via sinusoidal positional encodings added to input embeddings:
+
+  PE(pos, 2i)   = sin(pos / 10000^(2i/d_model))
+  PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model))
+
+These frequencies allow the model to learn relative positions through the linear relationship
+between sine functions of different frequencies.
+
+Key Variants
+------------
+- BERT (Google, 2018): Bidirectional encoder, trained with Masked Language Modeling (MLM).
+  Excellent for classification, NER, and extractive QA.
+- GPT (OpenAI, 2018): Unidirectional decoder, trained with Causal Language Modeling (CLM).
+  Excellent for text generation.
+- T5 (Google, 2020): Encoder-decoder, frames all NLP tasks as text-to-text.
+- BART (Meta, 2019): Denoising autoencoder — corrupts text, learns to reconstruct it.

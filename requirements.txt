@@ -1,0 +1,20 @@
+# Core
+numpy>=1.24.0
+
+# Embeddings (install one or both)
+sentence-transformers>=2.7.0    # local embeddings, no API key needed
+# openai>=1.30.0                # uncomment for OpenAI embeddings + GPT generation
+
+# Vector search (optional but recommended)
+faiss-cpu>=1.8.0                # fast ANN search; falls back to numpy if not installed
+
+# LLM backends (install as needed)
+# openai>=1.30.0                # GPT-4, GPT-4o-mini
+# anthropic>=0.28.0             # Claude 3.x
+
+# Testing
+pytest>=8.0.0
+pytest-cov>=5.0.0
+
+# Dev utilities
+python-dotenv>=1.0.0            # load .env file for API keys

@@ -1,0 +1,63 @@
+Retrieval-Augmented Generation (RAG)
+
+Overview
+--------
+RAG (Lewis et al., 2020 — "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks")
+addresses a core weakness of large language models: their knowledge is frozen at training time.
+
+A RAG system has two components:
+  1. Retriever: A dense embedding model that finds relevant documents for a query
+  2. Generator: An LLM that reads the retrieved documents and synthesizes an answer
+
+Why RAG Instead of Fine-Tuning?
+--------------------------------
+Fine-tuning a model on new data is expensive and slow. It also "overwrites" old knowledge
+(catastrophic forgetting). RAG keeps the LLM frozen and updates only the document store,
+making knowledge updates cheap (just re-index) and auditable (you can see what docs were retrieved).
+
+The Pipeline in Detail
+-----------------------
+Step 1 — Indexing (offline):
+  a. Load documents (PDFs, web pages, wikis, etc.)
+  b. Split into chunks (typically 256–1024 tokens)
+  c. Embed each chunk using a dense retriever (e.g., sentence-transformers)
+  d. Store embeddings in a vector database (FAISS, Pinecone, Weaviate)
+
+Step 2 — Retrieval (online):
+  a. Embed the user's query
+  b. Search the vector DB for the top-k most similar chunks (cosine similarity)
+  c. Optionally re-rank with MMR or a cross-encoder for better diversity/relevance
+
+Step 3 — Generation (online):
+  a. Format a prompt: [system instructions] + [retrieved context] + [user query]
+  b. Pass to the LLM (GPT-4, Claude, Llama, etc.)
+  c. The model is instructed to answer ONLY from the provided context
+
+Chunking Strategy
+-----------------
+Chunk size is a critical hyperparameter:
+  - Too small: each chunk lacks context; the model can't understand it
+  - Too large: retrieval becomes imprecise; relevant content gets diluted
+
+Overlap (typically 10–15% of chunk size) prevents important context from
+being split across chunk boundaries.
+
+Popular chunking strategies:
+  - Fixed-size: simple, fast, predictable
+  - Recursive character splitter: splits on paragraph → sentence → word → char
+  - Semantic chunker: uses embedding similarity to find natural boundaries
+
+Retrieval Improvements
+-----------------------
+- Hybrid search: combine dense (embedding) and sparse (BM25/TF-IDF) retrieval
+- Re-ranking: use a cross-encoder (slower but more accurate) to re-score top-k results
+- MMR (Maximal Marginal Relevance): penalize redundant results to improve diversity
+- HyDE (Hypothetical Document Embedding): generate a hypothetical answer, embed it,
+  use THAT vector for retrieval (often finds better context)
+
+Common Failure Modes
+---------------------
+- Context stuffing: retrieved chunks aren't relevant to the question
+- Lost in the middle: LLMs perform worse on context in the middle of long prompts
+- Hallucination leakage: model adds facts not present in context
+- Chunking artifacts: important info split across two chunks, neither retrieved
